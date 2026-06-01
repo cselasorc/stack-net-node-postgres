@@ -1,0 +1,30 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Containerfile
+    userns_mode: keep-id
+    command: sleep infinity
+    volumes:
+      - .:/workspaces/stack-net-node-postgres
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - DOTNET_USE_POLLING_FILE_WATCHER=1
+      - DOTNET_WATCH_RESTART_ON_RUDE_EDIT=1
+    depends_on:
+      - db
+
+  db:
+    image: docker.io/postgres:18-alpine
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: my_database
+    volumes:
+      - postgres-data-stack-net-node-postgres:/var/lib/postgresql/data
+
+volumes:
+  postgres-data-stack-net-node-postgres:

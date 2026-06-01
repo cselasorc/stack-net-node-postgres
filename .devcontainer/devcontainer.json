@@ -1,0 +1,29 @@
+{
+  "name": "Stack C# .NET & Node.js & Postgres",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/stack-net-node-postgres",
+  "remoteUser": "vscode",
+  "updateRemoteUserUID": false,
+  "remoteEnv": {
+    "ASPNETCORE_ENVIRONMENT": "Development",
+    "DOTNET_USE_POLLING_FILE_WATCHER": "1",
+    "DOTNET_WATCH_RESTART_ON_RUDE_EDIT": "1"
+  },
+  "shutdownAction": "stopCompose",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csdevkit",
+        "ms-dotnettools.csharp",
+        "ckolkman.vscode-postgres",
+        "mtxr.sqltools",
+        "mtxr.sqltools-driver-pg",
+        "sleistner.vscode-fileutils",
+        "humao.rest-client"
+      ]
+    }
+  },
+  "postCreateCommand": "dotnet --version",
+  "postStartCommand": "sudo chmod -R u+w /workspaces/stack-net-node-postgres || true"
+}
