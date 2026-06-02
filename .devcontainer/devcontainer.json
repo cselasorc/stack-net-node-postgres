@@ -6,7 +6,8 @@
     "app",
     "api",
     "web",
-    "db"
+    "db",
+    "traefik"
   ],
   "workspaceFolder": "/workspaces/stack-net-node-postgres",
   "remoteUser": "vscode",
