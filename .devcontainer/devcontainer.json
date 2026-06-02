@@ -2,6 +2,12 @@
   "name": "Stack C# .NET & Node.js & Postgres",
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
+  "runServices": [
+    "app",
+    "api",
+    "web",
+    "db"
+  ],
   "workspaceFolder": "/workspaces/stack-net-node-postgres",
   "remoteUser": "vscode",
   "updateRemoteUserUID": false,

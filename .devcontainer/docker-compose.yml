@@ -1,30 +1,110 @@
 services:
   app:
     build:
-      context: .
-      dockerfile: Containerfile
+      context: ..
+      dockerfile: .devcontainer/Containerfile
     userns_mode: keep-id
     command: sleep infinity
     volumes:
-      - .:/workspaces/stack-net-node-postgres
+      - ..:/workspaces/stack-net-node-postgres
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - DOTNET_USE_POLLING_FILE_WATCHER=1
       - DOTNET_WATCH_RESTART_ON_RUDE_EDIT=1
     depends_on:
       - db
+    networks:
+      - proxy
+
+  api:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Containerfile
+    userns_mode: keep-id
+    command: sleep infinity
+    volumes:
+      - ..:/workspaces/stack-net-node-postgres
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_USE_POLLING_FILE_WATCHER: "1"
+      DOTNET_WATCH_RESTART_ON_RUDE_EDIT: "1"
+    expose:
+      - "8080"
+    depends_on:
+      - db
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.api.rule=Host(`api.localhost`)
+      - traefik.http.routers.api.entrypoints=web
+      - traefik.http.services.api.loadbalancer.server.port=8080
+    networks:
+      - proxy
+
+  web:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Containerfile
+    userns_mode: keep-id
+    command: sleep infinity
+    volumes:
+      - ..:/workspaces/stack-net-node-postgres
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+    expose:
+      - "3000"
+    depends_on:
+      - api
+      - db
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.web.rule=Host(`web.localhost`)
+      - traefik.http.routers.web.entrypoints=web
+      - traefik.http.services.web.loadbalancer.server.port=3000
+    networks:
+      - proxy
+
+  traefik:
+    image: traefik:v3.1
+    profiles:
+      - proxy
+    command:
+      - --api.insecure=true
+      - --api.dashboard=true
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=stack-net-node-postgres-proxy
+      - --entrypoints.web.address=:80
+      - --entrypoints.traefik.address=:8080
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/podman/podman.sock:/var/run/docker.sock:ro
+    depends_on:
+      - api
+      - web
+    networks:
+      - proxy
 
   db:
     image: docker.io/postgres:18-alpine
     restart: always
     ports:
-      - "5432:5432"
+      - "5433:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
       POSTGRES_DB: my_database
     volumes:
       - postgres-data-stack-net-node-postgres:/var/lib/postgresql/data
+    networks:
+      - proxy
 
 volumes:
   postgres-data-stack-net-node-postgres:
+
+networks:
+  proxy:
+    name: stack-net-node-postgres-proxy
